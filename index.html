@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Manual Gamer Cyberpunk - PC Simulator 2 (Todo en 1)</title>
+<style>
+/* ==================== RESET & GLOBAL ==================== */
+:root{
+  --bg-1:#05010a;
+  --neon-a:#7c3aed;
+  --neon-b:#b07bff;
+  --accent:#ff00ff;
+  --glass: rgba(255,255,255,0.04);
+  --card:#13001a;
+  --muted:#dcd3ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family: 'Orbitron', Inter, system-ui, Arial, sans-serif;
+  background: radial-gradient(circle at 10% 10%, #120018 0%, var(--bg-1) 40%, #000000 100%);
+  color:var(--muted);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-y:auto;
+  padding:28px;
+}
+
+/* ==================== BACKGROUND EFFECTS ==================== */
+/* particulas sencillas con gradiente */
+.background-wrap{
+  position:fixed; inset:0; z-index:-4; pointer-events:none; overflow:hidden;
+}
+.bg-grid{
+  position:absolute; inset:0;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(176,123,255,0.06) 0 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,58,237,0.02), transparent 40%, rgba(0,229,255,0.02));
+  background-size:40px 40px;
+  filter:blur(14px) saturate(1.2);
+  animation: bgShift 12s linear infinite;
+}
+@keyframes bgShift{ from{transform:translate3d(0,0,0)} to{transform:translate3d(-80px,40px,0)} }
+
+/* lineas neon moviles */
+.scanlines{
+  position:fixed; inset:0; z-index:-3; pointer-events:none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255,255,255,0.01) 0px,
+    rgba(255,255,255,0.01) 2px,
+    transparent 2px,
+    transparent 8px
+  );
+  mix-blend-mode:overlay;
+}
+
+/* brillo circular movil */
+.pulse{
+  position:fixed; z-index:-5; width:1200px; height:1200px; left:50%; top:-400px;
+  transform:translateX(-50%);
+  background: radial-gradient(circle, rgba(176,123,255,0.06) 0%, transparent 40%);
+  filter:blur(40px); animation: pulseMove 10s ease-in-out infinite alternate;
+}
+@keyframes pulseMove{ from{transform:translateX(-50%) translateY(-60px)} to{transform:translateX(-50%) translateY(40px)} }
+
+/* ==================== LAYOUT ==================== */
+.container{
+  max-width:1100px;
+  margin:0 auto;
+  position:relative;
+  z-index:1;
+}
+
+/* ==================== TOP CARD / HERO ==================== */
+.header-card{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid rgba(176,123,255,0.12);
+  padding:28px;
+  border-radius:16px;
+  box-shadow:0 12px 60px rgba(124,58,237,0.08), inset 0 1px 0 rgba(255,255,255,0.02);
+  margin-bottom:22px;
+  overflow:hidden;
+  backdrop-filter: blur(6px) saturate(1.1);
+}
+.header-title{
+  font-size:28px; color:var(--neon-b);
+  letter-spacing:1px; text-shadow:0 0 16px rgba(176,123,255,0.6);
+}
+.header-sub{
+  color: #e9e1ff; opacity:0.9;
+  font-size:13px;
+}
+
+/* neon barra */
+.header-strip{
+  height:10px; margin-top:10px; border-radius:999px;
+  background: linear-gradient(90deg, var(--accent), #00e5ff, var(--neon-b));
+  background-size:200% 100%;
+  animation:stripMove 4s linear infinite;
+  box-shadow:0 0 18px rgba(176,123,255,0.22);
+}
+@keyframes stripMove{ 0%{background-position:0% 50%} 100%{background-position:100% 50%} }
+
+/* ==================== CARDS SECCIONES ==================== */
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+  border:1px solid rgba(146,56,237,0.12);
+  padding:22px;
+  margin-bottom:20px;
+  border-radius:14px;
+  box-shadow: 0 8px 28px rgba(2,6,23,0.6);
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.card:hover{ transform: translateY(-6px); box-shadow:0 18px 46px rgba(124,58,237,0.16) }
+
+/* seccion titulo */
+.section-title{
+  font-size:18px; color:var(--neon-a);
+  margin-bottom:12px; text-shadow:0 0 8px rgba(176,123,255,0.25);
+}
+
+/* texto */
+.card-text{ color:var(--muted); line-height:1.6; font-size:15px }
+
+/* ==================== COMPONENTS GRID ==================== */
+.grid{
+  display:grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap:18px;
+  margin-top:12px;
+}
+@media (max-width:840px){ .grid{ grid-template-columns:1fr } }
+
+/* componente box */
+.comp{
+  background: linear-gradient(180deg, rgba(255,0,255,0.02), rgba(0,0,0,0.08));
+  border:1px solid rgba(176,123,255,0.07);
+  border-radius:12px;
+  padding:14px;
+  position:relative;
+  overflow:visible;
+  min-height:160px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.comp p{ margin-top:10px; font-weight:700; color:#f1eaff; font-size:14px; text-align:center; }
+
+/* small neon label */
+.badge{
+  position:absolute; right:12px; top:12px; padding:6px 10px; border-radius:8px;
+  background: linear-gradient(90deg, rgba(124,58,237,0.22), rgba(176,123,255,0.12));
+  color:#fff; font-size:12px; box-shadow:0 4px 16px rgba(176,123,255,0.06);
+}
+
+/* ==================== ANIMACIONES DE PIEZAS AVANZADAS ==================== */
+/* motherboard - efecto placas y destellos */
+.mobo{
+  width:220px;height:140px;border-radius:12px; position:relative;
+  background: linear-gradient(180deg, #060018, #0b0025);
+  box-shadow:0 8px 30px rgba(124,58,237,0.12);
+  overflow:hidden;
+}
+.mobo::before{
+  content:""; position:absolute; inset:0;
+  background-image: linear-gradient(90deg, rgba(124,58,237,0.06) 0 2px, transparent 2px 6px);
+  transform: skewY(-6deg);
+  opacity:0.55; animation: moboFlow 6s linear infinite;
+}
+@keyframes moboFlow{ to{ transform: translateX(-220px) skewY(-6deg)} }
+
+/* cpu - nucleo con pulso radial y halo */
+.cpu-anim{
+  width:120px;height:120px;border-radius:14px;position:relative;
+  background: radial-gradient(circle at 30% 30%, #2d004f 0%, #070012 60%);
+  border:3px solid rgba(255,0,255,0.12); box-shadow:0 8px 30px rgba(255,0,255,0.10);
+  display:flex; align-items:center; justify-content:center;
+}
+.cpu-core{
+  width:60px;height:60px;border-radius:8px;background:linear-gradient(180deg,#ff00ff,#a000ff);
+  box-shadow: 0 0 28px rgba(255,0,255,0.45), 0 0 4px rgba(255,255,255,0.06);
+  animation: coreBeat 1.6s ease-in-out infinite;
+}
+@keyframes coreBeat{
+  0%{ transform:scale(1); filter:brightness(1) }
+  50%{ transform:scale(1.18); filter:brightness(1.6) }
+  100%{ transform:scale(1) }
+}
+
+/* gpu - ventiladores y rayo */
+.gpu-shell{ width:260px; height:90px; border-radius:12px; position:relative; background:linear-gradient(90deg,#0b0018,#12001f); border:2px solid rgba(138,0,212,0.12) }
+.gpu-fan{
+  width:46px;height:46px;border-radius:50%; border:3px solid rgba(255,0,255,0.18);
+  position:absolute; top:20px; left:18px; animation: fanSpin 0.6s linear infinite;
+  box-shadow: 0 0 18px rgba(176,123,255,0.1);
+}
+.gpu-fan.right{ left:196px; animation-duration:0.7s }
+@generic-fan {}
+@keyframes fanSpin{ 100%{ transform:rotate(360deg) } }
+
+/* ram - barras pulso */
+.ram-strip{ width:180px; height:26px; border-radius:8px; background: linear-gradient(90deg,#2b003f,#100021); display:flex; gap:8px; align-items:center; justify-content:center; padding:6px }
+.ram-strip .bar{ width:18px; height:100%; background:linear-gradient(180deg,#a800ff,#6b00b7); border-radius:4px; animation:ramPulse 2.2s ease-in-out infinite }
+@keyframes ramPulse{ 0%{transform:scaleY(0.9)} 50%{transform:scaleY(1.2)} 100%{transform:scaleY(0.95)} }
+
+/* ssd - destello de lectura */
+.ssd-anim{ width:140px; height:60px; border-radius:8px; background:linear-gradient(90deg,#00101a,#002130); position:relative; border:1px solid rgba(0,229,255,0.08) }
+.ssd-anim::after{ content:""; position:absolute; left:-40%; top:0; width:40%; height:100%; background:linear-gradient(90deg, transparent, rgba(0,229,255,0.14), transparent); transform:skewX(-20deg); animation:ssdRead 2s linear infinite; }
+@keyframes ssdRead{ 0%{ left:-40% } 100%{ left:140% } }
+
+/* psu - pulso radial */
+.psu-anim{ width:180px;height:100px;border-radius:8px;background:linear-gradient(180deg,#0a0010,#090018); border:1px solid rgba(255,0,153,0.06); position:relative; overflow:hidden }
+.psu-anim::before{ content:""; position:absolute; inset:0; background: radial-gradient(circle, rgba(255,0,153,0.02), transparent 30%); animation:psuGlow 4s ease-in-out infinite }
+@keyframes psuGlow{ 0%{ transform:scale(1); opacity:0.35 } 50%{ transform:scale(1.08); opacity:0.85 } 100%{ transform:scale(1); opacity:0.35 } }
+
+/* case - rotacion suave de conic overlay */
+.case-anim{ width:220px;height:300px;border-radius:18px;background:linear-gradient(180deg,#060015,#0b0020); border:1px solid rgba(148,56,237,0.04); position:relative; overflow:hidden }
+.case-anim::before{ content:""; position:absolute; inset:-20%; background:conic-gradient(from 0deg, rgba(255,0,255,0.06), transparent 25%, rgba(0,229,255,0.04)); animation:caseRotate 10s linear infinite }
+@keyframes caseRotate{ to{ transform:rotate(360deg) } }
+
+/* ==================== HOVER HOLOGRAM (JS will toggle) ==================== */
+.holo{
+  position:absolute; inset:auto 18px 18px 18px; height:80px; border-radius:8px; text-align:center;
+  background: linear-gradient(90deg, rgba(124,58,237,0.06), rgba(0,229,255,0.03));
+  color: #fff; font-size:13px; display:none; align-items:center; justify-content:center; padding:8px;
+  box-shadow:0 8px 40px rgba(124,58,237,0.12);
+}
+
+/* ==================== UTILS ==================== */
+.center{ display:flex; align-items:center; justify-content:center; }
+.row{ display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.small{ font-size:13px; color: #dcd3ff; opacity:0.9 }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width:980px){
+  .grid{ grid-template-columns:1fr; }
+  .container{ padding:12px; }
+  .header-title{ font-size:20px }
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND LAYERS -->
+<div class="background-wrap" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="pulse"></div>
+</div>
+<div class="scanlines" aria-hidden="true"></div>
+
+<div class="container" role="main" aria-labelledby="pageTitle">
+  <!-- HERO / CARATULA -->
+  <header class="header-card" role="banner">
+    <div class="header-title" id="pageTitle">MANUAL GAMER CYBERPUNK - PC SIMULATOR 2</div>
+    <div class="header-sub">Alumno: Diego  &nbsp;|&nbsp;  Profesora: Fatima  &nbsp;|&nbsp; Asignatura: Ensamble y Mantenimiento de Equipos</div>
+    <div class="header-strip" aria-hidden="true"></div>
+  </header>
+
+  <!-- INTRO -->
+  <section class="card" aria-labelledby="introTitle">
+    <h2 class="section-title" id="introTitle">INTRODUCCION</h2>
+    <div class="card-text">
+      crear una PC desde cero dentro de PC Simulator 2. Aqui no usamos imagenes tradicionales: cada pieza del hardware es generada con animaciones CSS que imitan el brillo, energia y flujo interno de un sistema real. El objetivo es mostrar como funciona cada componente, como se conecta y como se ensambla una maquina gamer de alto rendimiento, todo dentro de un entorno virtual
+    </div>
+  </section>
+
+  <!-- COMPONENTES ANIMADOS -->
+  <section class="card" aria-labelledby="compTitle">
+    <h2 class="section-title" id="compTitle">COMPONENTES - ANIMACIONES</h2>
+
+    <div class="grid" role="list">
+      <!-- MOTHERBOARD -->
+      <article class="comp" role="listitem" aria-label="Motherboard">
+        <div class="badge">Motherboard</div>
+        <div class="mobo center" aria-hidden="true"></div>
+        <p class="small">Tarjeta principal - rutas, slots y conectores</p>
+        <div class="holo" data-for="mobo">Standoffs, slots DDR, slot PCIe, M.2</div>
+      </article>
+
+      <!-- CPU -->
+      <article class="comp center" role="listitem" aria-label="CPU">
+        <div class="badge">CPU</div>
+        <div class="cpu-anim center" aria-hidden="true">
+          <div class="cpu-core" aria-hidden="true"></div>
+        </div>
+        <p class="small">Procesador - nucleo y pulso de energia</p>
+        <div class="holo" data-for="cpu">Socket, marca, anclaje, pasta termica</div>
+      </article>
+
+      <!-- GPU -->
+      <article class="comp" role="listitem" aria-label="GPU">
+        <div class="badge">GPU</div>
+        <div class="gpu-shell center" aria-hidden="true">
+          <div class="gpu-fan" style="left:22px"></div>
+          <div class="gpu-fan right" style="left:198px"></div>
+        </div>
+        <p class="small">Tarjeta grafica - ventiladores y alimentacion PCIe</p>
+        <div class="holo" data-for="gpu">Puerto PCIe, bracket, conector PCIe 6/8</div>
+      </article>
+
+      <!-- RAM -->
+      <article class="comp center" role="listitem" aria-label="RAM">
+        <div class="badge">RAM</div>
+        <div class="ram-strip center" aria-hidden="true">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <p class="small">Memoria - canales, slots y compatibilidad</p>
+        <div class="holo" data-for="ram">Dual channel, slots A2/B2, latencias</div>
+      </article>
+
+      <!-- SSD -->
+      <article class="comp center" role="listitem" aria-label="SSD">
+        <div class="badge">SSD</div>
+        <div class="ssd-anim center" aria-hidden="true"></div>
+        <p class="small">Almacenamiento - M.2 NVMe o SATA</p>
+        <div class="holo" data-for="ssd">Tipo M.2, key M, montaje y tornillo</div>
+      </article>
+
+      <!-- PSU -->
+      <article class="comp center" role="listitem" aria-label="PSU">
+        <div class="badge">PSU</div>
+        <div class="psu-anim center" aria-hidden="true"></div>
+        <p class="small">Fuente de poder - cables y certificacion</p>
+        <div class="holo" data-for="psu">EPS 8p, ATX 24p, PCIe, cables modulares</div>
+      </article>
+
+      <!-- CASE -->
+      <article class="comp center" role="listitem" aria-label="Case">
+        <div class="badge">Case</div>
+        <div class="case-anim center" aria-hidden="true"></div>
+        <p class="small">Gabinete - flujo de aire, frente y paneles</p>
+        <div class="holo" data-for="case">Caja, bahias, filtros y RGB</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PROCESO DETALLADO -->
+  <section class="card" aria-labelledby="procTitle">
+    <h2 class="section-title" id="procTitle">PROCEDIMIENTO COMPLETO EN PC SIMULATOR 2</h2>
+    <div class="card-text">
+      <ol>
+        <li><strong>Abrir taller:</strong> Inicia el juego, elige 'Workshop' y selecciona un case vacio para comenzar.</li>
+        <li><strong>Quitar paneles:</strong> Retira panel lateral y frontal para tener acceso al interior del case.</li>
+        <li><strong>Instalar standoffs:</strong> Si es necesario, coloca los standoffs en las posiciones que coincidan con la motherboard.</li>
+        <li><strong>Montar motherboard:</strong> Alinea la motherboard con los standoffs y atornilla con cuidado sin forzar.</li>
+        <li><strong>Instalar CPU:</strong> Abre el socket, alinea el triangulo del procesador y colocalo con suavidad. Cierra el seguro.</li>
+        <li><strong>Pasta termica:</strong> Aplica un punto de pasta en el centro del IHS del CPU (en el juego suele aplicarse automaticamente en opciones avanzadas).</li>
+        <li><strong>Montar cooler:</strong> Situa el disipador o cooler AIO, atornilla o engancha segun el sistema, conecta el conector PWM en la placa.</li>
+        <li><strong>Instalar RAM:</strong> Inserta los modulos en los slots recomendados (A2/B2 para dual channel) hasta que encajen.</li>
+        <li><strong>Instalar SSD/HDD:</strong> Coloca M.2 en su ranura y atornilla; los HDD/SSD montados en bahia con sus tornillos o bandejas.</li>
+        <li><strong>Instalar GPU:</strong> Inserta la tarjeta en el PCIe x16, asegura el bracket y conecta el cable PCIe de la PSU si lo requiere.</li>
+        <li><strong>Instalar PSU:</strong> Coloca la fuente en su hueco, atornilla y organiza cables; si es modular, conecta solo los cables necesarios.</li>
+        <li><strong>Conectar cables:</strong> ATX 24p a la placa, EPS 8p al CPU, cables PCIe a GPU, cables SATA a unidades, front panel (PWR, RST, USB, AUDIO) segun manual de la placa.</li>
+        <li><strong>Revisar BIOS/POST:</strong> Enciende la PC virtual, entra al BIOS y verifica que CPU, RAM y almacenamiento sean detectados; ajusta XMP si aplica.</li>
+        <li><strong>Instalar OS / Drivers:</strong> Dentro del simulador, monta la imagen ISO y realiza la instalacion del sistema operativo; una vez listo, instala drivers y utilidades del fabricante.</li>
+        <li><strong>Verificacion final:</strong> Ejecuta pruebas de estres basicas, monitoriza temperatura y consumo, confirma que ventiladores y RGB funcionen.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- CONCLUSION -->
+  <section class="card" aria-labelledby="conclTitle">
+    <h2 class="section-title" id="conclTitle">CONCLUSION</h2>
+    <div class="card-text">
+      El ensamblado virtual en PC Simulator 2, complementado con animaciones CSS que representan el flujo interno y la energia de cada pieza, ofrece una experiencia didactica segura y visualmente estimulante. Practicar en el simulador ayuda a comprender compatibilidades, secuencias de instalacion y manejo de componentes antes de armar una PC fisica.
+    </div>
+  </section>
+
+  <!-- FOOTER / CONTROLES -->
+  <footer style="text-align:center; margin:22px 0 60px 0; color:rgba(220,210,255,0.7); font-size:13px;">
+   CUYOGAME
+  </footer>
+</div>
+
+<script>
+/* Interactividad: mostrar holograma informativo al pasar sobre componentes */
+document.querySelectorAll('.comp').forEach(card=>{
+  const holo = card.querySelector('.holo');
+  // show hologram on hover / focus
+  card.addEventListener('mouseenter', ()=>{ if(holo) holo.style.display='flex'; });
+  card.addEventListener('mouseleave', ()=>{ if(holo) holo.style.display='none'; });
+  card.addEventListener('focusin', ()=>{ if(holo) holo.style.display='flex'; });
+  card.addEventListener('focusout', ()=>{ if(holo) holo.style.display='none'; });
+});
+
+/* small accessibility: allow keyboard toggle by Enter/Space */
+document.querySelectorAll('.comp').forEach((c)=>{
+  c.tabIndex = 0;
+  c.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){
+      const holo = c.querySelector('.holo');
+      if(!holo) return;
+      holo.style.display = (holo.style.display === 'flex') ? 'none' : 'flex';
+    }
+  });
+});
+</script>
+
+</body>
+</html>
+
+
